@@ -274,3 +274,24 @@ def test_catalog_rows_carry_the_exif_year(tmp_path):
     years = {r["path"]: r["year"] for r in catalog_rows(s, cat, "k")}
     cat.close()
     assert years == {"a.jpg": "2018", "b.jpg": ""}
+
+
+def test_silent_lm_studio_never_changes_the_result_key(monkeypatch, tmp_path):
+    """No answer from lms used to give quant '?': another key, so every tagged photo
+    looked untagged and the next run would have tagged the whole archive again."""
+    from photomancer import lmstudio
+    lms = tmp_path / "lms.exe"
+    lms.write_text("")
+    lm = {"lms_path": str(lms), "model": "Some/Model", "base_url": "http://127.0.0.1:1/v1"}
+    monkeypatch.setattr(lmstudio, "installed_models", lambda lms, kind="llm": [
+        {"modelKey": "some/model", "quantization": {"name": "Q6_K"}}])
+    assert lmstudio.model_quant(lm) == "Q6_K"
+    monkeypatch.setattr(lmstudio, "installed_models", lambda lms, kind="llm": None)
+    with pytest.raises(lmstudio.NoAnswer):              # server unreachable as well
+        lmstudio.model_quant(lm)
+
+    class R:
+        def raise_for_status(self): pass
+        def json(self): return {"data": [{"id": "some/model", "quantization": "Q6_K"}]}
+    monkeypatch.setattr(lmstudio._lm.requests, "get", lambda url, timeout: R())
+    assert lmstudio.model_quant(lm) == "Q6_K"           # the server's API answers instead

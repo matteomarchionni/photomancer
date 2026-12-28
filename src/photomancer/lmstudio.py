@@ -6,6 +6,7 @@ in - the model must have vision, and output goes to the photomancer logger.
 from __future__ import annotations
 
 import logging
+import os
 
 from ._shared import lmstudio as _lm
 from ._shared.lmstudio import gpu_memory_mb, installed_models, loaded_models, server_up  # noqa: F401
@@ -13,9 +14,25 @@ from ._shared.lmstudio import gpu_memory_mb, installed_models, loaded_models, se
 log = logging.getLogger("photomancer.lmstudio")
 
 
-def model_info(lms: str, name: str) -> dict | None:
-    return next((m for m in installed_models(lms, None) or []
-                 if m.get("modelKey", "").lower() == name.strip().lower()), None)
+class NoAnswer(RuntimeError):
+    """LM Studio is installed but cannot say which model version is in use."""
+
+
+def model_quant(lm: dict) -> str:
+    """Quantization of the configured model ('?' if it is not installed).
+
+    It is part of the key every result is stored under. Guessing it when LM Studio
+    is silent would make the whole archive look untagged, and tag it all again:
+    raise NoAnswer instead."""
+    lms, name = lm["lms_path"], lm["model"]
+    models = installed_models(lms, None)
+    if models is None:
+        quant = _lm.model_quant(lm["base_url"], name)
+        if not quant and lms and os.path.exists(lms):
+            raise NoAnswer(_lm.NO_ANSWER)
+        return quant or "?"
+    hit = next((m for m in models if m.get("modelKey", "").lower() == name.strip().lower()), {})
+    return (hit.get("quantization") or {}).get("name", "?")
 
 
 def check_model(lms: str, name: str, context_length: int) -> tuple[bool, str]:

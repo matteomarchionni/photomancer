@@ -3,6 +3,7 @@
 | Symptom | Cause / fix |
 |---|---|
 | "LM Studio off" in the sidebar | Normal: *Tag new photos* starts it, and so do Browse, Folders and Curate when they need to search by meaning. If that fails, open LM Studio once by hand. **Check setup** (Options → Maintenance) tests LM Studio, the model and three real photos. |
+| "LM Studio does not answer its lms command" | LM Studio's app and its `lms` command are different versions (an update that did not finish). Stop any running job, quit LM Studio completely (also from the system tray), open it again and install the update it offers. |
 | "Model not available" / every photo fails | The model is not installed, or has no vision. Pick a vision model under *Options → Model and folders*. Do not load it by hand in LM Studio: PhotoMancer loads it with the right context. |
 | Some photos keep failing | After 3 attempts a photo is given up (the *Given up* tile; *Browse → Failed / untagged only* shows why). Tick *Retry photos that were given up* in Options. Corrupt or truncated JPEGs cannot be read. |
 | A run stopped in the middle | Nothing is lost: every result is saved as it lands. Press *Tag new photos* again. |

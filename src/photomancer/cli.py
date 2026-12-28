@@ -138,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
         os.environ["PHOTOMANCER_DATA"] = a.data
 
     from .config import load_settings, setup_logging
+    from .lmstudio import NoAnswer
     s = load_settings()
     if a.cmd == "logdir":                       # plain output, no logging set-up
         print(s.log_dir)
@@ -150,6 +151,9 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         log.info("interrupted - everything finished so far is saved")
         return 130
+    except NoAnswer as exc:
+        log.info("ERROR: %s", exc)
+        return 3
     except Exception as exc:  # report, do not hide
         log.exception("ERROR %s: %s", type(exc).__name__, exc)
         return 1

@@ -33,8 +33,7 @@ def active_config(settings: Settings, tax: Taxonomy, tag: str = "",
     """The configuration that identifies a result set, plus its key."""
     system, pver = build_system_prompt(tax, settings.prompt_path)
     if quant is None:
-        info = lmstudio.model_info(settings.lm["lms_path"], settings.lm["model"]) or {}
-        quant = (info.get("quantization") or {}).get("name", "?")
+        quant = lmstudio.model_quant(settings.lm)
     ident = {
         "model": settings.lm["model"], "quant": quant, "prompt_version": pver,
         "taxonomy_version": tax.version, "taxonomy_sha8": tax.sha8,
